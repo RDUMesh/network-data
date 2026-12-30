@@ -100,12 +100,14 @@ def monitor(browser, origin, family):
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright
     import os
-    executable = os.getenv('CHROME159')
+    current = os.getenv('CHROME_CURRENT')
+    executable = current or os.getenv('CHROME159')
     family = 'document' if executable else 'navigator'
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=executable,args=['--enable-blink-features=WebMCP,WebMCPTesting'])
         print(family,browser.version,flush=True)
-        assert browser.version.startswith('159.0.8154.113' if executable else '149.')
+        if not current:
+            assert browser.version.startswith('159.0.8154.113' if executable else '149.')
         for origin in SITES:
             monitor(browser,origin,family)
         browser.close()
