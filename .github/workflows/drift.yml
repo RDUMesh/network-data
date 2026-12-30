@@ -13,3 +13,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 drift.py
+      - name: Compare guides and capability schemas with native browser registration
+        run: |
+          python3 -m pip install jsonschema playwright==1.61.0
+          python3 -m playwright install chromium --only-shell
+          python3 discovery.py
