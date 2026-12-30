@@ -1,0 +1,15 @@
+name: Production parity
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 9 * * *'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 drift.py

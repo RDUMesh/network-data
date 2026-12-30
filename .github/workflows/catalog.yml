@@ -1,5 +1,9 @@
 name: Catalog
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+    paths: ["data/**", "schema.json", "catalog.py"]
+  pull_request:
 permissions:
   contents: read
 jobs:
