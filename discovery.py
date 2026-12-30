@@ -1,5 +1,6 @@
 """Daily public checks. Inspect native registration without invoking any tool."""
 import json
+import re
 from pathlib import Path
 from urllib.request import urlopen
 import jsonschema
@@ -33,6 +34,13 @@ def validate(origin, manifest, doc, registrations):
 
 def monitor(browser, origin):
     manifest = json.loads(fetch(origin+'data/v1/manifest.json'))
+    # Compare the reviewed contract at each deployed commit, independently of main.
+    revision = manifest['siteRevision']
+    assert re.fullmatch('[0-9a-f]{40}',revision)
+    repo = 'rdumesh.org' if origin == SITES[0] else 'flasher'
+    source = f'https://raw.githubusercontent.com/RDUMesh/{repo}/{revision}/discovery.schema.json'
+    with urlopen(source,timeout=15) as response:
+        assert response.read() == Path(__file__).with_name('discovery.schema.json').read_bytes()
     raw = fetch(origin+'agents/capabilities.json')
     doc = json.loads(raw)
     if doc['experimentalAlias']:
@@ -45,9 +53,9 @@ def monitor(browser, origin):
     assert guide.goto(origin+'agents/').ok
     peer = SITES[1-SITES.index(origin)]
     assert guide.locator(f'a[href="{peer}"]').count() and peer in summary
+    assert guide.locator(f'a[href="{peer}agents/"]').count() and peer+'agents/' in summary
     names = guide.locator('.tool h3').all_text_contents()
     assert names == [t['name'] for c in doc['contexts'] for t in c['tools']]
-    import re
     assert names == re.findall(r'`([a-z0-9_]+)`',summary)
     guide.close()
     registrations = {}
