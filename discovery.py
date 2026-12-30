@@ -1,0 +1,79 @@
+"""Daily public checks. Inspect native registration without invoking any tool."""
+import json
+from pathlib import Path
+from urllib.request import urlopen
+import jsonschema
+from drift import SITES, fetch
+
+SCHEMA = json.loads(Path(__file__).with_name('discovery.schema.json').read_text())
+
+
+def validate(origin, manifest, doc, registrations):
+    jsonschema.validate(doc, SCHEMA)
+    assert doc['origin'] == origin and doc['peer'] == SITES[1-SITES.index(origin)]
+    assert doc['data'] == origin+'data/v1/manifest.json'
+    assert doc['siteRevision'] == manifest['siteRevision']
+    assert doc['catalogRevision'] == manifest['revision']
+    assert doc['guide'] == origin+'agents/'
+    assert doc['capabilities'] == origin+'agents/capabilities.json'
+    roles = ['portal'] if origin == SITES[0] else ['companion','repeater']
+    assert [c['role'] for c in doc['contexts']] == roles
+    for ctx in doc['contexts']:
+        role = ctx['role']
+        assert ctx['launch'] == (origin if role=='portal' else origin+'?role='+role)
+        tools = ctx['tools']
+        assert bool(tools) == doc['enabled']
+        assert len(set(t['name'] for t in tools)) == len(tools)
+        for t in tools:
+            jsonschema.validate(t['example'], t['inputSchema'])
+            assert t['effect'] == ('selection' if t['name']=='prepare_flash' else 'read')
+        expected = [{k:t[k] for k in ('name','description','inputSchema')} for t in tools]
+        assert sorted(expected,key=lambda t:t['name']) == sorted(registrations[role],key=lambda t:t['name']), role
+
+
+def monitor(browser, origin):
+    manifest = json.loads(fetch(origin+'data/v1/manifest.json'))
+    raw = fetch(origin+'agents/capabilities.json')
+    doc = json.loads(raw)
+    if doc['experimentalAlias']:
+        assert doc['experimentalAlias'] == origin+'.well-known/webmcp'
+        assert fetch(origin+'.well-known/webmcp') == raw
+    with urlopen(origin+'llms.txt',timeout=15) as response:
+        assert response.headers.get_content_type() == 'text/plain'
+        summary = response.read().decode()
+    guide = browser.new_page(java_script_enabled=False)
+    assert guide.goto(origin+'agents/').ok
+    peer = SITES[1-SITES.index(origin)]
+    assert guide.locator(f'a[href="{peer}"]').count() and peer in summary
+    names = guide.locator('.tool h3').all_text_contents()
+    assert names == [t['name'] for c in doc['contexts'] for t in c['tools']]
+    import re
+    assert names == re.findall(r'`([a-z0-9_]+)`',summary)
+    guide.close()
+    registrations = {}
+    roles = ['portal'] if origin == SITES[0] else ['companion','repeater']
+    for role in roles:
+        page = browser.new_page(accept_downloads=False)
+        page.add_init_script("""for (const api of ['serial','usb','hid','bluetooth'])
+            Object.defineProperty(navigator,api,{value:undefined})""")
+        page.route('**/firmware/**',lambda route: route.abort())
+        launch = origin if role=='portal' else origin+'?role='+role
+        assert page.goto(launch,wait_until='networkidle').ok
+        if doc['enabled']:
+            page.wait_for_function('navigator.modelContextTesting.listTools().length>0',timeout=10000)
+        tools = page.evaluate('navigator.modelContextTesting.listTools()')
+        for t in tools:
+            t['inputSchema'] = json.loads(t['inputSchema'])
+        registrations[role] = tools
+        page.close()
+    validate(origin,manifest,doc,registrations)
+    print(origin,doc['siteRevision'],len(names),'advertised registrations verified')
+
+
+if __name__ == '__main__':
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(args=['--enable-blink-features=WebMCP,WebMCPTesting'])
+        for origin in SITES:
+            monitor(browser,origin)
+        browser.close()
