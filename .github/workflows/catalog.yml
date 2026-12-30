@@ -1,0 +1,30 @@
+name: Catalog
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install jsonschema
+      - run: python3 -m unittest && python3 catalog.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalog-v1
+          path: catalog-v1.json
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: catalog-v1
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v1-$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Catalog v1 $GITHUB_SHA" --notes "Validated public network data" catalog-v1.json

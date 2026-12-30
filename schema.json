@@ -1,0 +1,426 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "channels": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "counties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "group": {
+            "maxLength": 500,
+            "pattern": "^[^<>]+$",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "phone",
+              "public",
+              "optional",
+              "automated"
+            ]
+          },
+          "name": {
+            "pattern": "^(Public|#[a-zA-Z0-9_-]+)$",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 400,
+            "pattern": "^[^<>]*$",
+            "type": "string"
+          },
+          "starter": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "group",
+          "counties",
+          "note",
+          "kind",
+          "starter"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "network": {
+      "additionalProperties": false,
+      "properties": {
+        "profiles": {
+          "additionalProperties": false,
+          "properties": {
+            "companion": {
+              "additionalProperties": false,
+              "properties": {
+                "pathBytes": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "savedChannelsTakePrecedence": {
+                  "type": "boolean"
+                },
+                "scope": {
+                  "maxLength": 500,
+                  "pattern": "^[^<>]+$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "scope",
+                "pathBytes",
+                "savedChannelsTakePrecedence"
+              ],
+              "type": "object"
+            },
+            "phone": {
+              "additionalProperties": false,
+              "properties": {
+                "channelScope": {
+                  "maxLength": 500,
+                  "pattern": "^[^<>]+$",
+                  "type": "string"
+                },
+                "manual": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "defaultScope": {
+                      "maxLength": 500,
+                      "pattern": "^[^<>]+$",
+                      "type": "string"
+                    },
+                    "pathBytes": {
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "defaultScope",
+                    "pathBytes"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "channelScope",
+                "manual"
+              ],
+              "type": "object"
+            },
+            "repeater": {
+              "additionalProperties": false,
+              "properties": {
+                "allowUnscopedAdverts": {
+                  "type": "boolean"
+                },
+                "allowUnscopedText": {
+                  "items": {
+                    "maxLength": 500,
+                    "pattern": "^[^<>]+$",
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "dropOtherUnscoped": {
+                  "type": "boolean"
+                },
+                "floodHours": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "localMinutes": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "pathBytes": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "scope": {
+                  "maxLength": 500,
+                  "pattern": "^[^<>]+$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "scope",
+                "pathBytes",
+                "localMinutes",
+                "floodHours",
+                "allowUnscopedText",
+                "allowUnscopedAdverts",
+                "dropOtherUnscoped"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "companion",
+            "phone",
+            "repeater"
+          ],
+          "type": "object"
+        },
+        "radio": {
+          "additionalProperties": false,
+          "properties": {
+            "bandwidthHz": {
+              "const": 62500
+            },
+            "codingRateDenominator": {
+              "const": 5
+            },
+            "frequencyHz": {
+              "const": 910525000
+            },
+            "spreadingFactor": {
+              "const": 7
+            }
+          },
+          "required": [
+            "frequencyHz",
+            "bandwidthHz",
+            "spreadingFactor",
+            "codingRateDenominator"
+          ],
+          "type": "object"
+        },
+        "regions": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "maxLength": 500,
+                "pattern": "^[a-z-]+$",
+                "type": "string"
+              },
+              "label": {
+                "maxLength": 500,
+                "pattern": "^[^<>]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "radio",
+        "regions",
+        "profiles"
+      ],
+      "type": "object"
+    },
+    "resources": {
+      "additionalProperties": false,
+      "properties": {
+        "android": {
+          "maxLength": 500,
+          "pattern": "^https://[^\\s<>]+$",
+          "type": "string"
+        },
+        "bot": {
+          "maxLength": 500,
+          "pattern": "^https://[^\\s<>]+$",
+          "type": "string"
+        },
+        "discord": {
+          "maxLength": 500,
+          "pattern": "^https://[^\\s<>]+$",
+          "type": "string"
+        },
+        "flasher": {
+          "maxLength": 500,
+          "pattern": "^https://[^\\s<>]+$",
+          "type": "string"
+        },
+        "ios": {
+          "maxLength": 500,
+          "pattern": "^https://[^\\s<>]+$",
+          "type": "string"
+        },
+        "map": {
+          "maxLength": 500,
+          "pattern": "^https://[^\\s<>]+$",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 500,
+          "pattern": "^[^<>]+$",
+          "type": "string"
+        },
+        "portal": {
+          "maxLength": 500,
+          "pattern": "^https://[^\\s<>]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "portal",
+        "flasher",
+        "discord",
+        "map",
+        "ios",
+        "android",
+        "bot"
+      ],
+      "type": "object"
+    },
+    "service-area": {
+      "additionalProperties": false,
+      "properties": {
+        "cities": {
+          "items": {
+            "maxLength": 500,
+            "pattern": "^[^<>]+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "note": {
+          "maxLength": 500,
+          "pattern": "^[^<>]+$",
+          "type": "string"
+        },
+        "seats": {
+          "additionalProperties": false,
+          "properties": {
+            "Chatham": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Durham": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Edgecombe": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Franklin": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Granville": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Harnett": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Johnston": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Lee": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Nash": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Orange": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Person": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Vance": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Wake": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Warren": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Wayne": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            },
+            "Wilson": {
+              "maxLength": 500,
+              "pattern": "^[^<>]+$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "Chatham",
+            "Durham",
+            "Edgecombe",
+            "Franklin",
+            "Granville",
+            "Harnett",
+            "Johnston",
+            "Lee",
+            "Nash",
+            "Orange",
+            "Person",
+            "Vance",
+            "Wake",
+            "Warren",
+            "Wayne",
+            "Wilson"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "seats",
+        "cities",
+        "note"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "network",
+    "channels",
+    "resources",
+    "service-area"
+  ],
+  "type": "object"
+}

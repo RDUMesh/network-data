@@ -1,0 +1,202 @@
+[
+  {
+    "name": "Public",
+    "group": "Public",
+    "counties": [],
+    "note": "",
+    "kind": "public",
+    "starter": true
+  },
+  {
+    "name": "#test",
+    "group": "Radio checks",
+    "counties": [],
+    "note": "",
+    "kind": "phone",
+    "starter": true
+  },
+  {
+    "name": "#rdumesh",
+    "group": "Network talk",
+    "counties": [],
+    "note": "",
+    "kind": "phone",
+    "starter": true
+  },
+  {
+    "name": "#raleigh",
+    "group": "Raleigh & Wake",
+    "counties": [
+      "Wake"
+    ],
+    "note": "",
+    "kind": "phone",
+    "starter": false
+  },
+  {
+    "name": "#cary",
+    "group": "Raleigh & Wake",
+    "counties": [
+      "Wake"
+    ],
+    "note": "",
+    "kind": "phone",
+    "starter": false
+  },
+  {
+    "name": "#apex",
+    "group": "Raleigh & Wake",
+    "counties": [
+      "Wake"
+    ],
+    "note": "",
+    "kind": "phone",
+    "starter": false
+  },
+  {
+    "name": "#durham",
+    "group": "Durham",
+    "counties": [
+      "Durham"
+    ],
+    "note": "",
+    "kind": "phone",
+    "starter": false
+  },
+  {
+    "name": "#bullcity",
+    "group": "Durham",
+    "counties": [
+      "Durham"
+    ],
+    "note": "",
+    "kind": "phone",
+    "starter": false
+  },
+  {
+    "name": "#hamradio",
+    "group": "Technology & radio",
+    "counties": [],
+    "note": "",
+    "kind": "phone",
+    "starter": false
+  },
+  {
+    "name": "#2600",
+    "group": "Technology & radio",
+    "counties": [],
+    "note": "",
+    "kind": "phone",
+    "starter": false
+  },
+  {
+    "name": "#emergency",
+    "group": "Emergency",
+    "counties": [],
+    "note": "Real emergencies only. No testing or chatting.",
+    "kind": "phone",
+    "starter": false
+  },
+  {
+    "name": "#chathammesh",
+    "group": "Chatham County",
+    "counties": [
+      "Chatham"
+    ],
+    "note": "",
+    "kind": "phone",
+    "starter": false
+  },
+  {
+    "name": "#chathamCERT",
+    "group": "Community Emergency Response Teams",
+    "counties": [
+      "Chatham"
+    ],
+    "note": "for Chatham County CERT volunteers",
+    "kind": "phone",
+    "starter": false
+  },
+  {
+    "name": "#fearringtonCERT",
+    "group": "Community Emergency Response Teams",
+    "counties": [
+      "Chatham"
+    ],
+    "note": "for Fearrington CERT volunteers",
+    "kind": "phone",
+    "starter": false
+  },
+  {
+    "name": "#help",
+    "group": "Getting started",
+    "counties": [],
+    "note": "for setup questions",
+    "kind": "optional",
+    "starter": false
+  },
+  {
+    "name": "#ncmesh",
+    "group": "North Carolina",
+    "counties": [],
+    "note": "for statewide conversation",
+    "kind": "optional",
+    "starter": false
+  },
+  {
+    "name": "#linux",
+    "group": "Technology & radio",
+    "counties": [],
+    "note": "",
+    "kind": "optional",
+    "starter": false
+  },
+  {
+    "name": "#repeaters",
+    "group": "Technology & radio",
+    "counties": [],
+    "note": "",
+    "kind": "optional",
+    "starter": false
+  },
+  {
+    "name": "#sports",
+    "group": "Social & hobbies",
+    "counties": [],
+    "note": "",
+    "kind": "optional",
+    "starter": false
+  },
+  {
+    "name": "#movies",
+    "group": "Social & hobbies",
+    "counties": [],
+    "note": "",
+    "kind": "optional",
+    "starter": false
+  },
+  {
+    "name": "#weather",
+    "group": "Weather & preparedness",
+    "counties": [],
+    "note": "",
+    "kind": "optional",
+    "starter": false
+  },
+  {
+    "name": "#prepper",
+    "group": "Weather & preparedness",
+    "counties": [],
+    "note": "",
+    "kind": "optional",
+    "starter": false
+  },
+  {
+    "name": "#wardriving",
+    "group": "Coverage discovery",
+    "counties": [],
+    "note": "Traveling nodes use it to automatically discover where the mesh has coverage at ground level. It’s for automated traffic only. There’s no need to follow it.",
+    "kind": "automated",
+    "starter": false
+  }
+]
