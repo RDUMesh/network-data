@@ -32,7 +32,7 @@ def validate(origin, manifest, doc, registrations):
         assert sorted(expected,key=lambda t:t['name']) == sorted(registrations[role],key=lambda t:t['name']), role
 
 
-def monitor(browser, origin):
+def monitor(browser, origin, family):
     manifest = json.loads(fetch(origin+'data/v1/manifest.json'))
     # Compare the reviewed contract at each deployed commit, independently of main.
     revision = manifest['siteRevision']
@@ -67,11 +67,30 @@ def monitor(browser, origin):
         page.route('**/firmware/**',lambda route: route.abort())
         launch = origin if role=='portal' else origin+'?role='+role
         assert page.goto(launch,wait_until='networkidle').ok
-        if doc['enabled']:
-            page.wait_for_function('navigator.modelContextTesting.listTools().length>0',timeout=10000)
-        tools = page.evaluate('navigator.modelContextTesting.listTools()')
-        for t in tools:
-            t['inputSchema'] = json.loads(t['inputSchema'])
+        page.wait_for_function("['ready','failed','partial','disabled','unsupported'].includes(document.documentElement.dataset.webmcpState)",timeout=18000)
+        diagnostics = page.evaluate("""() => {
+            const {webmcp,webmcpState,webmcpApi}=document.documentElement.dataset
+            return [Number(webmcp),webmcpState,webmcpApi]
+        }""")
+        if family=='document':
+            assert page.evaluate("typeof document.modelContext?.getTools==='function'"), 'Chrome document API unavailable'
+            tools = page.evaluate("""async () => (await document.modelContext.getTools())
+                .filter(t=>t.origin===location.origin && (t.source??t.window)===window)
+                .map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema,
+                    outputSchema:t.outputSchema,read:t.annotations?.readOnlyHint}))""")
+            context = next(c for c in doc['contexts'] if c['role']==role)
+            expected = {t['name']:t for t in context['tools']}
+            for t in tools:
+                descriptor = expected[t['name']]
+                assert t.pop('outputSchema') == descriptor['outputSchema']
+                assert t.pop('read') == (descriptor['effect']=='read')
+        else:
+            assert page.evaluate("typeof navigator.modelContextTesting?.listTools==='function'"), 'Legacy testing API unavailable'
+            tools = page.evaluate('navigator.modelContextTesting.listTools()')
+            for t in tools:
+                t['inputSchema'] = json.loads(t['inputSchema'])
+        want = [len(tools),'ready',family] if doc['enabled'] else [0,'disabled','none']
+        assert diagnostics == want, (origin,role,diagnostics,want)
         registrations[role] = tools
         page.close()
     validate(origin,manifest,doc,registrations)
@@ -80,8 +99,13 @@ def monitor(browser, origin):
 
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright
+    import os
+    executable = os.getenv('CHROME159')
+    family = 'document' if executable else 'navigator'
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(args=['--enable-blink-features=WebMCP,WebMCPTesting'])
+        browser = pw.chromium.launch(executable_path=executable,args=['--enable-blink-features=WebMCP,WebMCPTesting'])
+        print(family,browser.version,flush=True)
+        assert browser.version.startswith('159.0.8154.113' if executable else '149.')
         for origin in SITES:
-            monitor(browser,origin)
+            monitor(browser,origin,family)
         browser.close()
