@@ -18,3 +18,34 @@ jobs:
           python3 -m pip install jsonschema playwright==1.61.0
           python3 -m playwright install chromium --only-shell
           python3 discovery.py
+
+  document:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Provision pinned Chrome for Testing
+        run: |
+          python3 -m pip install jsonschema playwright==1.61.0
+          version=159.0.8154.113
+          curl -fsSL --retry 3 "https://storage.googleapis.com/chrome-for-testing-public/$version/linux64/chrome-headless-shell-linux64.zip" -o "$RUNNER_TEMP/chrome.zip"
+          unzip -q "$RUNNER_TEMP/chrome.zip" -d "$RUNNER_TEMP"
+          echo "CHROME159=$RUNNER_TEMP/chrome-headless-shell-linux64/chrome-headless-shell" >> "$GITHUB_ENV"
+      - name: Verify document registration, result schemas and effect hints
+        run: python3 -B discovery.py
+
+  current:
+    # Runner Chrome can advance before our pinned integration tests.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install jsonschema playwright==1.61.0
+      - name: Observe runner Chrome for upcoming changes
+        run: |
+          export CHROME_CURRENT="$(command -v google-chrome)"
+          test -x "$CHROME_CURRENT"
+          python3 -B discovery.py
