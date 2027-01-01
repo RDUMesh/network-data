@@ -6,18 +6,28 @@ from urllib.request import urlopen
 import jsonschema
 from drift import SITES, fetch
 
-SCHEMA = json.loads(Path(__file__).with_name('discovery.schema.json').read_text())
+ROLES = {SITES[0]: ['portal'], SITES[1]: ['companion','repeater','room-server']}
+BASE = Path(__file__).with_name('discovery.schema.json').read_bytes()
+
+
+def contract(origin):
+    if origin == SITES[0]:
+        return BASE
+    # Flasher adds a room-server context. All other schema bytes stay pinned.
+    schema = json.loads(BASE)
+    schema['properties']['contexts']['items']['properties']['role']['enum'] = ['portal', *ROLES[origin]]
+    return (json.dumps(schema, indent=2, ensure_ascii=False)+'\n').encode()
 
 
 def validate(origin, manifest, doc, registrations):
-    jsonschema.validate(doc, SCHEMA)
+    jsonschema.validate(doc, json.loads(contract(origin)))
     assert doc['origin'] == origin and doc['peer'] == SITES[1-SITES.index(origin)]
     assert doc['data'] == origin+'data/v1/manifest.json'
     assert doc['siteRevision'] == manifest['siteRevision']
     assert doc['catalogRevision'] == manifest['revision']
     assert doc['guide'] == origin+'agents/'
     assert doc['capabilities'] == origin+'agents/capabilities.json'
-    roles = ['portal'] if origin == SITES[0] else ['companion','repeater']
+    roles = ROLES[origin]
     assert [c['role'] for c in doc['contexts']] == roles
     for ctx in doc['contexts']:
         role = ctx['role']
@@ -27,7 +37,7 @@ def validate(origin, manifest, doc, registrations):
         assert len(set(t['name'] for t in tools)) == len(tools)
         for t in tools:
             jsonschema.validate(t['example'], t['inputSchema'])
-            assert t['effect'] == ('selection' if t['name']=='prepare_flash' else 'read')
+            assert t['effect'] == ('selection' if t['name'] in ('prepare_flash','prepare_configuration') else 'read')
         expected = [{k:t[k] for k in ('name','description','inputSchema')} for t in tools]
         assert sorted(expected,key=lambda t:t['name']) == sorted(registrations[role],key=lambda t:t['name']), role
 
@@ -40,7 +50,7 @@ def monitor(browser, origin, family):
     repo = 'rdumesh.org' if origin == SITES[0] else 'flasher'
     source = f'https://raw.githubusercontent.com/RDUMesh/{repo}/{revision}/discovery.schema.json'
     with urlopen(source,timeout=15) as response:
-        assert response.read() == Path(__file__).with_name('discovery.schema.json').read_bytes()
+        assert response.read() == contract(origin)
     raw = fetch(origin+'agents/capabilities.json')
     doc = json.loads(raw)
     if doc['experimentalAlias']:
@@ -59,7 +69,7 @@ def monitor(browser, origin, family):
     assert names == re.findall(r'`([a-z0-9_]+)`',summary)
     guide.close()
     registrations = {}
-    roles = ['portal'] if origin == SITES[0] else ['companion','repeater']
+    roles = ROLES[origin]
     for role in roles:
         page = browser.new_page(accept_downloads=False)
         page.add_init_script("""for (const api of ['serial','usb','hid','bluetooth'])

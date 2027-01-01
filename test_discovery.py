@@ -9,10 +9,10 @@ class DiscoveryTest(unittest.TestCase):
         manifest = dict(siteRevision='site',revision='pin')
         contexts = []
         registered = {}
-        for role in ['companion','repeater']:
+        for role in ['companion','repeater','room-server']:
             schema = dict(type='object',required=['id'],additionalProperties=False,properties={
                 'id':dict(type='string'), 'family':dict(type='string',enum=[role])})
-            entry = dict(name='prepare_flash',description='Select only',inputSchema=schema)
+            entry = dict(name='prepare_configuration' if role=='repeater' else 'prepare_flash',description='Select only',inputSchema=schema)
             registered[role] = [deepcopy(entry)]
             tool = dict(**entry,example={'id':'target'},effect='selection')
             contexts.append(dict(role=role,launch=origin+'?role='+role,tools=[tool]))
