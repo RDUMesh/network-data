@@ -42,7 +42,7 @@
     },
     "repeater": {
       "scope": "*",
-      "pathBytes": 2,
+      "pathBytes": 3,
       "localMinutes": 240,
       "floodHours": 47,
       "allowUnscopedText": [],
