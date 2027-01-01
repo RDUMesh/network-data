@@ -51,7 +51,6 @@
       "forwarding": {
         "build": "v1.19.0.2-halo-keymind-cascade-dev-86ece2b4",
         "commands": [
-          "del flood.rule all",
           "set flood.rule.1 type=ota hops=all drop suspend=tempradio",
           "set flood.rule.2 type=any channel=#wardriving hops=3+ drop",
           "set flood.rule.3 type=any channel=#wardriving hops=all mode=bridge,cross drop",

@@ -14,3 +14,5 @@ The scheduled job runs two independent discovery lanes. Playwright 1.61.0 uses C
 Runner Chrome also exercises the document contract as an advisory signal. A new browser failure there warrants investigation even if both pinned checks pass.
 
 The repeater forwarding field pins the ordered Cascade replacement and expected compact replies from mikecarper/MeshCore 86ece2b4 (MyMesh.cpp seedDefaultFloodPacketFilters, FloodRuleCLI.h and Packet.h). Empty allowUnscopedText with dropOtherUnscoped false means no channel allowlist. Existing rules stay unless explicitly replaced. Wildcard admission leaves independent region, hop and advert protections intact. Two bytes is the outgoing recommendation only. The schema locks serial operations to the reviewed sequence.
+
+These commands are a desired state. Compare get fr.N across all slots, update only changed numbered rows with immediate readback, then delete confirmed surplus rows individually. Enable wildcard last. Never clear the table. Confirm the full table again. A matching policy does not demonstrate radio delivery.
