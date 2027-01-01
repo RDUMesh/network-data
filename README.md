@@ -12,3 +12,5 @@ The daily production workflow also checks agent discovery against each deployed 
 The scheduled job runs two independent discovery lanes. Playwright 1.61.0 uses Chromium 149's legacy testing interface. CHROME159 selects pinned Chrome 159.0.8154.113 and live document.modelContext handles. Both require the page's count and state to agree with the native inventory. Chrome 159 also checks output schemas and read-only hints. Neither lane invokes tools or grants device access.
 
 Runner Chrome also exercises the document contract as an advisory signal. A new browser failure there warrants investigation even if both pinned checks pass.
+
+The repeater forwarding field pins the ordered Cascade replacement and expected compact replies from mikecarper/MeshCore 86ece2b4 (MyMesh.cpp seedDefaultFloodPacketFilters, FloodRuleCLI.h and Packet.h). Empty allowUnscopedText with dropOtherUnscoped false means no channel allowlist. Existing rules stay unless explicitly replaced. Wildcard admission leaves independent region, hop and advert protections intact. Two bytes is the outgoing recommendation only. The schema locks serial operations to the reviewed sequence.
